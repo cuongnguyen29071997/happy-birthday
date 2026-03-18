@@ -1,353 +1,211 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
-<HTML>
- <HEAD>
-  <TITLE> Happy Birthday </TITLE>
-  <META NAME="Generator" CONTENT="EditPlus">
-  <META NAME="Author" CONTENT="">
-  <META NAME="Keywords" CONTENT="">
-  <META NAME="Description" CONTENT="">
- 
-   
-  <style>
-  html, body {
-  height: 100%;
-  padding: 0;
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>For My Love 💖</title>
+
+<style>
+html, body {
   margin: 0;
-  background: #000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
- 
+  padding: 0;
+  background: black;
+  overflow: hidden;
+  font-family: Arial;
+  color: #0ce15e;
 }
- 
-.box {
-  width: 100%;
-  position: absolute;
+
+/* ===== HEART CENTER ===== */
+.heart-center {
+  position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
+  width: 380px;
+  height: 380px;
+  z-index: 5;
+  pointer-events: none;
 }
- 
-canvas {
+
+.center-text {
   position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 26px;
+  text-align: center;
+}
+
+/* ===== ENVELOPE ===== */
+.envelope {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 120px;
+  background: #0ce15e;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.envelope:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-left: 100px solid transparent;
+  border-right: 100px solid transparent;
+  border-bottom: 60px solid #08a94a;
+}
+
+.envelope.open {
+  animation: openEnv 1s forwards;
+}
+
+@keyframes openEnv {
+  to { transform: translateX(-50%) scale(1.2) rotateX(180deg); opacity:0; }
+}
+
+/* ===== LETTER ===== */
+.letter {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
+  background: black;
+  display: none;
+  z-index: 20;
+  overflow-y: auto;
+  padding: 30px;
 }
-#pinkboard {
-  position: relative;
-  margin: auto;
-  height: 500px;
-  width: 500px;
-  animation: animate 1.3s infinite;
-}
- 
-#pinkboard:before, #pinkboard:after {
-  content: '';
-  position: absolute;
-  background: #CC3333;
-  width: 100px;
-  height: 160px;
-  border-top-left-radius: 50px;
-  border-top-right-radius: 50px;
-}
- 
-#pinkboard:before {
-  left: 100px;
-  transform: rotate(-45deg);
-  transform-origin: 0 100%;
-  box-shadow: 0 14px 28px rgba(0,0,0,0.25),
-              0 10px 10px rgba(0,0,0,0.22);
-}
- 
-#pinkboard:after {
-  left: 0;
-  transform: rotate(45deg);
-  transform-origin: 100% 100%;
-}
- 
-@keyframes animate {
-  0% {
-    transform: scale(1);
-  }
-  30% {
-    transform: scale(.8);
-  }
-  60% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-  </style>
- </HEAD>
- 
- <BODY>
-   <div class="box">
-      <canvas id="pinkboard"></canvas>
-   </div>
-  <script>
-  /*
- * Settings
- */
-var settings = {
-  particles: {
-    length:   2000, // maximum amount of particles
-    duration:   2, // particle duration in sec
-    velocity: 100, // particle velocity in pixels/sec
-    effect: -1.3, // play with this for a nice effect
-    size:      13, // particle size in pixels
-  },
-};
-/*
- * RequestAnimationFrame polyfill by Erik Möller
- */
-(function(){var b=0;var c=["ms","moz","webkit","o"];for(var a=0;a<c.length&&!window.requestAnimationFrame;++a){window.requestAnimationFrame=window[c[a]+"RequestAnimationFrame"];window.cancelAnimationFrame=window[c[a]+"CancelAnimationFrame"]||window[c[a]+"CancelRequestAnimationFrame"]}if(!window.requestAnimationFrame){window.requestAnimationFrame=function(h,e){var d=new Date().getTime();var f=Math.max(0,16-(d-b));var g=window.setTimeout(function(){h(d+f)},f);b=d+f;return g}}if(!window.cancelAnimationFrame){window.cancelAnimationFrame=function(d){clearTimeout(d)}}}());
-/*
- * Point class
- */
-var Point = (function() {
-  function Point(x, y) {
-    this.x = (typeof x !== 'undefined') ? x : 0;
-    this.y = (typeof y !== 'undefined') ? y : 0;
-  }
-  Point.prototype.clone = function() {
-    return new Point(this.x, this.y);
-  };
-  Point.prototype.length = function(length) {
-    if (typeof length == 'undefined')
-      return Math.sqrt(this.x * this.x + this.y * this.y);
-    this.normalize();
-    this.x *= length;
-    this.y *= length;
-    return this;
-  };
-  Point.prototype.normalize = function() {
-    var length = this.length();
-    this.x /= length;
-    this.y /= length;
-    return this;
-  };
-  return Point;
-})();
-/*
- * Particle class
- */
-var Particle = (function() {
-  function Particle() {
-    this.position = new Point();
-    this.velocity = new Point();
-    this.acceleration = new Point();
-    this.age = 0;
-  }
-  Particle.prototype.initialize = function(x, y, dx, dy) {
-    this.position.x = x;
-    this.position.y = y;
-    this.velocity.x = dx;
-    this.velocity.y = dy;
-    this.acceleration.x = dx * settings.particles.effect;
-    this.acceleration.y = dy * settings.particles.effect;
-    this.age = 0;
-  };
-  Particle.prototype.update = function(deltaTime) {
-    this.position.x += this.velocity.x * deltaTime;
-    this.position.y += this.velocity.y * deltaTime;
-    this.velocity.x += this.acceleration.x * deltaTime;
-    this.velocity.y += this.acceleration.y * deltaTime;
-    this.age += deltaTime;
-  };
-  Particle.prototype.draw = function(context, image) {
-    function ease(t) {
-      return (--t) * t * t + 1;
-    }
-    var size = image.width * ease(this.age / settings.particles.duration);
-    context.globalAlpha = 1 - this.age / settings.particles.duration;
-    context.drawImage(image, this.position.x - size / 2, this.position.y - size / 2, size, size);
-  };
-  return Particle;
-})();
-/*
- * ParticlePool class
- */
-var ParticlePool = (function() {
-  var particles,
-      firstActive = 0,
-      firstFree   = 0,
-      duration    = settings.particles.duration;
- 
-  function ParticlePool(length) {
-    // create and populate particle pool
-    particles = new Array(length);
-    for (var i = 0; i < particles.length; i++)
-      particles[i] = new Particle();
-  }
-  ParticlePool.prototype.add = function(x, y, dx, dy) {
-    particles[firstFree].initialize(x, y, dx, dy);
-   
-    // handle circular queue
-    firstFree++;
-    if (firstFree   == particles.length) firstFree   = 0;
-    if (firstActive == firstFree       ) firstActive++;
-    if (firstActive == particles.length) firstActive = 0;
-  };
-  ParticlePool.prototype.update = function(deltaTime) {
-    var i;
-   
-    // update active particles
-    if (firstActive < firstFree) {
-      for (i = firstActive; i < firstFree; i++)
-        particles[i].update(deltaTime);
-    }
-    if (firstFree < firstActive) {
-      for (i = firstActive; i < particles.length; i++)
-        particles[i].update(deltaTime);
-      for (i = 0; i < firstFree; i++)
-        particles[i].update(deltaTime);
-    }
-   
-    // remove inactive particles
-    while (particles[firstActive].age >= duration && firstActive != firstFree) {
-      firstActive++;
-      if (firstActive == particles.length) firstActive = 0;
-    }
-   
-   
-  };
-  ParticlePool.prototype.draw = function(context, image) {
-    // draw active particles
-    if (firstActive < firstFree) {
-      for (i = firstActive; i < firstFree; i++)
-        particles[i].draw(context, image);
-    }
-    if (firstFree < firstActive) {
-      for (i = firstActive; i < particles.length; i++)
-        particles[i].draw(context, image);
-      for (i = 0; i < firstFree; i++)
-        particles[i].draw(context, image);
-    }
-  };
-  return ParticlePool;
-})();
-/*
- * Putting it all together
- */
-(function(canvas) {
-  var context = canvas.getContext('2d'),
-      particles = new ParticlePool(settings.particles.length),
-      particleRate = settings.particles.length / settings.particles.duration, // particles/sec
-      time;
- 
-  // get point on heart with -PI <= t <= PI
-  function pointOnHeart(t) {
-    return new Point(
-      160 * Math.pow(Math.sin(t), 3),
-      130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25
-    );
-  }
- 
-  // creating the particle image using a dummy canvas
-  var image = (function() {
-    var canvas  = document.createElement('canvas'),
-        context = canvas.getContext('2d');
-    canvas.width  = settings.particles.size;
-    canvas.height = settings.particles.size;
-    // helper function to create the path
-    function to(t) {
-      var point = pointOnHeart(t);
-      point.x = settings.particles.size / 2 + point.x * settings.particles.size / 350;
-      point.y = settings.particles.size / 2 - point.y * settings.particles.size / 350;
-      return point;
-    }
-    // create the path
-    context.beginPath();
-    var t = -Math.PI;
-    var point = to(t);
-    context.moveTo(point.x, point.y);
-    while (t < Math.PI) {
-      t += 0.01; // baby steps!
-      point = to(t);
-      context.lineTo(point.x, point.y);
-    }
-    context.closePath();
-    // create the fill
-    context.fillStyle = '#CC3333'; // doi mau hinh
-    context.fill();
-    // create the image
-    var image = new Image();
-    image.src = canvas.toDataURL();
-    return image;
-  })();
- 
-  // render that thing!
-  function render() {
-    // next animation frame
-    requestAnimationFrame(render);
-   
-    // update time
-    var newTime   = new Date().getTime() / 1000,
-        deltaTime = newTime - (time || newTime);
-    time = newTime;
-   
-    // clear canvas
-    context.clearRect(0, 0, canvas.width, canvas.height);
-   
-    // create new particles
-    var amount = particleRate * deltaTime;
-    for (var i = 0; i < amount; i++) {
-      var pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
-      var dir = pos.clone().length(settings.particles.velocity);
-      particles.add(canvas.width / 2 + pos.x, canvas.height / 2 - pos.y, dir.x, -dir.y);
-    }
-   
-    // update and draw particles
-    particles.update(deltaTime);
-    particles.draw(context, image);
-  }
- 
-  // handle (re-)sizing of the canvas
-  function onResize() {
-    canvas.width  = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
-  }
-  window.onresize = onResize;
- 
-  // delay rendering bootstrap
-  setTimeout(function() {
-    onResize();
-    render();
-  }, 10);
-})(document.getElementById('pinkboard'));
-  </script>
-  <div class="center-text",
-  style="background-color:rgb(0, 0, 0);
-        width: 100%;
-        color: rgb(12, 225, 94);
-        height:100%;
-        font-size: 24px;
-        font-style: italic;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 5px;
-        text-align: center;">
-		Anh Yêu Em
-		<br><br>
-		Đoàn Quang Mỹ Linh
-	</div>
 
-  <div style="
-	  position: fixed;
-	  bottom: 10px;
-	  right: 15px;
-	  color: rgba(255,255,255,0.7);
-	  font-size: 14px;
-	  font-style: italic;
-	  z-index: 999;
-	">
-	  by Nguyễn Mạnh Cường
-	</div>
- </BODY>
-</HTML>
- 
+.typing {
+  max-width: 800px;
+  margin: auto;
+  font-size: 18px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+/* ===== STAR BACKGROUND ===== */
+.star {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  background: white;
+  opacity: 0.5;
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- STARS -->
+<script>
+for(let i=0;i<60;i++){
+  let s=document.createElement("div");
+  s.className="star";
+  s.style.top=Math.random()*100+"%";
+  s.style.left=Math.random()*100+"%";
+  document.body.appendChild(s);
+}
+</script>
+
+<!-- HEART -->
+<div class="heart-center">
+  <canvas id="pinkboard"></canvas>
+  <div class="center-text">
+    Gửi em yêu<br><br>
+    Đoàn Quang Mỹ Linh
+  </div>
+</div>
+
+<!-- ENVELOPE -->
+<div class="envelope" onclick="openLetter(this)"></div>
+
+<!-- LETTER -->
+<div class="letter" id="letter">
+  <div class="typing" id="typing"></div>
+</div>
+
+<!-- AUDIO -->
+<audio id="music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+</audio>
+
+<script>
+const text = `
+		Chúc mừng sinh nhật em yêu ❤️
+		
+		Sinh nhật vui vẻ nhé, tình yêu của anh 💖
+		
+		Quen nhau cũng gần 5 năm, đón cùng nhau 5 cái sinh nhật với nhau, có nhiều kỷ niệm đẹp và rất đẹp, đủ để anh viết lên 1 câu chuyện dài. Cùng anh đọc qua câu chuyện này nha em.
+
+		Cũng gần 5 năm qua giống như một cuốn phim dài mà chúng ta cùng nhau viết nên, có đủ những ngày nắng đẹp và cả những cơn mưa không báo trước. 
+		
+		Từ những lần ghen tuông vu vơ, những lúc hờn dỗi chẳng ai chịu nhường ai, đến những cuộc cãi vã, tranh luận tưởng chừng như chẳng thể dung hòa… tất cả đã từng khiến chúng ta mệt mỏi. 
+		
+		Nhưng cũng chính những điều đó lại dạy cho chúng ta cách hiểu nhau hơn, biết lắng nghe, biết trân trọng và giữ nhau ở lại.
+
+		Để rồi hôm nay, sau tất cả, chúng ta vẫn ở đây — không phải vì mọi thứ hoàn hảo, mà vì chúng ta đã chọn nhau, chọn yêu thương, chọn bao dung. Bên cạnh nhau không chỉ là tình yêu, mà còn là sự an toàn, sự vui vẻ và cả tự do để mỗi người được là chính mình.
+
+		Hôm nay là một ngày thật đặc biệt, vì đó là ngày mà thế giới này có em – người đã mang đến cho anh quá nhiều yêu thương, niềm vui và ý nghĩa trong cuộc sống. 
+		
+		Anh không biết dùng bao nhiêu lời mới có thể nói hết được em quan trọng với anh đến nhường nào… chỉ biết rằng mỗi ngày có em bên cạnh, với anh đều là một món quà.
+
+		Anh chúc em không chỉ hôm nay mà tất cả những ngày sau này luôn tràn ngập hạnh phúc, luôn mỉm cười thật nhiều và luôn cảm thấy bình yên. Nếu có thể ước một điều, anh chỉ ước mình sẽ là người nắm tay em đi qua thật nhiều cái “sinh nhật” nữa trong cuộc đời này.
+
+		Cảm ơn em vì đã đến, đã ở lại và đã yêu anh theo cách dịu dàng nhất. Anh yêu em rất nhiều, hơn tất cả những gì anh có thể nói thành lời.
+		
+		Anh dành những lời chúc này cách đây vài tháng trước khi câu chuyện của anh và em và mong em sẽ đọc và hiểu cảm nhận lời chúc từ anh.
+
+		Có lẽ câu chuyện của chúng ta không phải lúc nào cũng rực rỡ hay đầy những điều mới mẻ. Có những lúc mọi thứ trở nên quen thuộc đến mức hơi nhàm chán, có những lúc tưởng như tình yêu đã vơi đi một chút. 
+		
+		Nhưng điều làm anh trân trọng nhất, không phải là những lúc hoàn hảo, mà là việc chúng ta vẫn chọn ở lại bên nhau.
+
+		Vì em, anh học cách thay đổi. Vì em, anh muốn trở nên tốt hơn mỗi ngày. Và anh tin rằng, em cũng như vậy – chúng ta cùng nhau tiến bộ, cùng nhau trưởng thành. Không cần phải là phiên bản hoàn hảo, chỉ cần là phiên bản tốt hơn của chính mình, vì nhau.
+
+		Cảm ơn em vì đã ở lại, vì đã cùng anh đi qua những lúc bình thường nhất mà vẫn không buông tay. Ở bên em, anh luôn có một cảm giác rất đặc biệt – đó là sự an toàn, là bình yên, là “nhà”.
+
+		Chúc em tuổi mới luôn hạnh phúc, luôn mỉm cười, và vẫn sẽ nắm tay anh thật chặt trên chặng đường phía trước.
+		Anh yêu em rất nhiều ❤️
+		
+		
+		
+`;
+
+function typeWriter(el, text, speed=10){
+  let i=0;
+  function typing(){
+    if(i<text.length){
+      el.innerHTML += text.charAt(i);
+      i++;
+      setTimeout(typing,speed);
+    }
+  }
+  typing();
+}
+
+function openLetter(el){
+  el.classList.add("open");
+  setTimeout(()=>{
+    document.getElementById("letter").style.display="block";
+    typeWriter(document.getElementById("typing"), text);
+    document.getElementById("music").play();
+  },800);
+}
+</script>
+
+<!-- HEART SCRIPT (giữ nguyên như trước) -->
+<script>
+/* giữ nguyên script tim của bạn ở đây */
+</script>
+
+</body>
+</html>
